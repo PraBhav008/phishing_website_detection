@@ -1,0 +1,153 @@
+================================================================================
+           PHISHGUARD AI - TEST & SHOWCASE URL SAMPLES DATABASE
+================================================================================
+Use these curated sample URLs to test and showcase how PhishGuard AI detects,
+classifies, and explains different categories of websites.
+
+You can paste any of these URLs directly into the Scanner at http://127.0.0.1:5000
+or send them to the REST API endpoint at http://127.0.0.1:5000/api/scan?url=...
+
+================================================================================
+CATEGORY 1: LEGITIMATE / CLEAN WEBSITES (Safe: 0 - 29/100)
+================================================================================
+These are verified, authentic websites. Notice how multi-part ccTLDs (.co.uk)
+and trusted brands are correctly validated without false alarms.
+
+1. https://google.com
+   - Category: Legitimate Search & Services
+   - Indicators: Registered root domain, valid SSL, clean structure.
+   - Result: Legitimate (10/100)
+
+2. https://github.com
+   - Category: Legitimate Developer Platform
+   - Indicators: Clean domain, valid SSL, authentic infrastructure.
+   - Result: Legitimate (10/100)
+
+3. https://bbc.co.uk
+   - Category: Legitimate News Organization (Multi-part ccTLD)
+   - Highlights: Demonstrates proper public suffix parsing (.co.uk).
+   - Result: Legitimate (10/100)
+
+4. https://news.bbc.co.uk
+   - Category: Legitimate Subdomain (Multi-part ccTLD)
+   - Highlights: Legitimate subdomains are NOT falsely penalized.
+   - Result: Legitimate (10/100)
+
+5. https://apple.com
+   - Category: Legitimate Official Brand
+   - Highlights: Matches official brand registry for Apple.
+   - Result: Legitimate (10/100)
+
+6. https://paypal.com
+   - Category: Legitimate Financial Institution
+   - Highlights: Authorized official PayPal domain.
+   - Result: Legitimate (10/100)
+
+7. https://wikipedia.org
+   - Category: Legitimate Reference Knowledge Base
+   - Indicators: High authority, clean reputation.
+   - Result: Legitimate (10/100)
+
+
+================================================================================
+CATEGORY 2: BRAND SPOOFING & IMPERSONATION (Critical Phishing: 80 - 100/100)
+================================================================================
+These URLs attempt to deceive users by impersonating well-known trusted brands
+(e.g., PayPal, Apple, Microsoft, Chase) without official ownership.
+
+1. https://paypalloginportal.com
+   - Attack Type: Root Domain Brand Impersonation
+   - Indicators: Unauthorized use of "paypal" keyword on untrusted root domain.
+   - Result: Phishing (82/100)
+
+2. http://paypal-verification-update.com/login
+   - Attack Type: Hyphenated Brand Spoofing + Credential Lure + Insecure HTTP
+   - Indicators: Brand spoofing, credential keywords ("verification", "update", "login").
+   - Result: Phishing (82/100)
+
+3. https://apple-id-verify.xyz/login
+   - Attack Type: High-Risk TLD (.xyz) + Brand Spoofing + Credential Harvest
+   - Indicators: Impersonates Apple ID on disposable .xyz TLD.
+   - Result: Phishing (82/100)
+
+4. http://chase-bank-verify.com/login
+   - Attack Type: Banking Brand Impersonation
+   - Indicators: Impersonates Chase Bank to steal banking credentials.
+   - Result: Phishing (82/100)
+
+5. http://microsoft-account-security.net/auth
+   - Attack Type: Corporate Account Takeover Lure
+   - Indicators: Impersonates Microsoft authentication & security portals.
+   - Result: Phishing (82/100)
+
+
+================================================================================
+CATEGORY 3: MODERN PHISHING, CLOUD EXPLOITS & ATTACK VECTORS (80 - 100/100)
+================================================================================
+These links use modern evasion techniques: hosting phishing lures on legitimate
+cloud providers, using raw numerical IP addresses, or Punycode lookalikes.
+
+1. https://account-verify.firebaseapp.com/login
+   - Attack Type: Cloud Platform Abuse (Google Firebase)
+   - Technique: Uses free cloud hosting to harvest credentials under a valid Google SSL.
+   - Result: Phishing (90/100)
+
+2. https://wallet-recovery.vercel.app/verify
+   - Attack Type: Cloud Platform Abuse (Vercel)
+   - Technique: Crypto wallet seed phrase / credential lure on free developer cloud.
+   - Result: Phishing (90/100)
+
+3. http://192.168.1.1/login
+   - Attack Type: Raw Numerical IP Address
+   - Technique: Uses an IP instead of a registered domain (frequent in botnets/scams).
+   - Result: Phishing (82/100)
+
+4. http://legitimate-bank.com@phishing-portal.com/login
+   - Attack Type: Credential '@' Symbol Redirection Trick
+   - Technique: Deceives users into thinking the target is "legitimate-bank.com".
+   - Result: Phishing (82/100)
+
+5. https://xn--e1afmkfd.xn--p1ai
+   - Attack Type: Punycode / IDN Homograph Attack
+   - Technique: Uses internationalized lookalike alphabets (Cyrillic 'пример.рф').
+   - Result: Phishing (82/100)
+
+
+================================================================================
+CATEGORY 4: SUSPICIOUS / CAUTION WEBSITES (Moderate Risk: 30 - 59/100)
+================================================================================
+These websites exhibit suspicious patterns (e.g., high-abuse TLDs, unencrypted
+HTTP transmission, or unusual domain naming) that warrant user caution.
+
+1. http://banking-update.top/confirm
+   - Anomaly: High-Abuse TLD (.top) + Insecure HTTP + Action keywords.
+   - Result: Suspicious (40/100)
+
+2. http://random-test-hyphenated-blog.com/archive
+   - Anomaly: Insecure HTTP + Hyphenated domain structure.
+   - Result: Suspicious (35/100)
+
+================================================================================
+HOW TO DEMONSTRATE THIS IN A PRESENTATION OR SHOWCASE:
+================================================================================
+1. Launch the server:
+   python app.py
+
+2. Open http://127.0.0.1:5000 in your browser.
+
+3. Show a Legitimate site first:
+   Paste: https://bbc.co.uk
+   Highlight: Threat Index is Clean (10/100), passes multi-part ccTLD checks.
+
+4. Show a Brand Spoofing Phishing attack:
+   Paste: https://paypalloginportal.com
+   Highlight: Caught by Brand Protection layer with 82/100 Threat Index!
+
+5. Show Cloud Platform Phishing:
+   Paste: https://account-verify.firebaseapp.com/login
+   Highlight: Catches credential lures hosted on free developer platforms (90/100).
+
+6. Click the top button "System Architecture & Operations" to show the complete
+   pipeline diagram and technical whitepaper explaining how the backend works!
+================================================================================
+

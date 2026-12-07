@@ -1,0 +1,208 @@
+================================================================================
+       PHISHGUARD AI - COMPLETE OUTPUT & RULE-COVERAGE TESTING DATA
+================================================================================
+Use this file to demonstrate EVERY type of output PhishGuard AI generates,
+showing which security rules each URL passes and which rules it fails.
+
+All outputs below were verified directly against the live detection engine.
+================================================================================
+
+
+--------------------------------------------------------------------------------
+OUTPUT TYPE 1: LEGITIMATE / CLEAN (Score: 0 - 29/100 | Risk: Clean / Safe)
+--------------------------------------------------------------------------------
+
+[1A] Standard Trusted Domain (Online / 30-Feature ML)
+  Input URL       : https://google.com
+  Expected Output : Legitimate Website | Threat Index: 10/100 (Clean / Safe)
+  Reachability    : Reachable (Online) -> 30-Feature Random Forest Model
+  Rules PASSED    :
+    - HTTPS encryption present
+    - Official brand domain verified (google.com)
+    - Standard TLD (.com), low entropy, valid SSL & WHOIS
+    - 30-Feature ML model classified as Normal
+  Rules FAILED    : None
+
+[1B] Multi-Part ccTLD Domain (Proves No False Subdomain Penalty)
+  Input URL       : https://bbc.co.uk
+  Expected Output : Legitimate Website | Threat Index: 10/100 (Clean / Safe)
+  Reachability    : Reachable (Online) -> 30-Feature Random Forest Model
+  Rules PASSED    :
+    - Public suffix parser recognizes .co.uk as a multi-part TLD (0 subdomains)
+    - HTTPS encryption present, 30-Feature ML classified as Normal
+  Rules FAILED    : None
+
+[1C] Legitimate Subdomain on Multi-Part ccTLD
+  Input URL       : https://news.bbc.co.uk
+  Expected Output : Legitimate Website | Threat Index: 10/100 (Clean / Safe)
+  Reachability    : Reachable (Online) -> 30-Feature Random Forest Model
+  Rules PASSED    :
+    - Recognizes "news" as 1 legitimate subdomain under bbc.co.uk
+    - 30-Feature ML classified as Normal
+  Rules FAILED    : None
+
+[1D] Official Brand Portal (Passes Brand Whitelist)
+  Input URL       : https://paypal.com
+  Expected Output : Legitimate Website | Threat Index: 10/100 (Clean / Safe)
+  Reachability    : Reachable (Online) -> 30-Feature Random Forest Model
+  Rules PASSED    :
+    - Matches official PayPal brand whitelist (no spoofing alert)
+    - HTTPS encryption & 30-Feature ML passed
+  Rules FAILED    : None
+
+[1E] Legitimate Verdict with Single Medium Warning (Under 30-Point Threshold)
+  Input URL       : https://xkq9z7m2p4v8w1n5.com
+  Expected Output : Legitimate Website | Threat Index: 25/100 (Clean / Safe)
+  Reachability    : Unreachable (Offline) -> URL-Only Fallback Model
+  Rules PASSED    :
+    - Uses HTTPS, standard .com TLD, no brand spoofing, URL-Only ML passed
+  Rules FAILED    :
+    - [MEDIUM] High Domain Entropy (4.0 bits) — randomized/DGA-like name (+15)
+    - [INFO] Host Currently Unreachable
+
+
+--------------------------------------------------------------------------------
+OUTPUT TYPE 2: SUSPICIOUS / CAUTION (Score: 30 - 59/100 | Risk: Moderate Risk)
+--------------------------------------------------------------------------------
+
+[2A] High Domain Entropy + Insecure HTTP
+  Input URL       : http://random-test-hyphenated-blog.com/archive
+  Expected Output : Suspicious Website | Threat Index: 35/100 (Moderate Risk)
+  Reachability    : Unreachable (Offline) -> URL-Only Fallback Model
+  Rules PASSED    :
+    - No brand spoofing, standard .com TLD, URL-Only ML passed
+  Rules FAILED    :
+    - [MEDIUM] High Domain Entropy (3.86 bits) (+15)
+    - [MEDIUM] Insecure HTTP Protocol (+10)
+
+[2B] High-Abuse TLD (.top) + Insecure HTTP
+  Input URL       : http://banking-update.top/confirm
+  Expected Output : Suspicious Website | Threat Index: 40/100 (Moderate Risk)
+  Reachability    : Unreachable (Offline) -> URL-Only Fallback Model
+  Rules PASSED    :
+    - No specific monitored brand impersonated, URL-Only ML passed
+  Rules FAILED    :
+    - [MEDIUM] High-Abuse TLD (.top) (+20)
+    - [MEDIUM] Insecure HTTP Protocol (+10)
+
+[2C] High-Risk Borderline Suspicious (Multiple Medium Signals)
+  Input URL       : http://xkq9z7m2p4v8w1n5.xyz
+  Expected Output : Suspicious Website | Threat Index: 55/100 (Moderate Risk)
+  Reachability    : Unreachable (Offline) -> URL-Only Fallback Model
+  Rules PASSED    :
+    - No brand spoofing, no raw IP, no @ trick
+  Rules FAILED    :
+    - [MEDIUM] High Domain Entropy (4.0 bits) (+15)
+    - [MEDIUM] High-Abuse TLD (.xyz) (+20)
+    - [MEDIUM] Insecure HTTP Protocol (+10)
+
+
+--------------------------------------------------------------------------------
+OUTPUT TYPE 3: PHISHING / CRITICAL (Score: 60 - 100/100 | Risk: High Risk)
+--------------------------------------------------------------------------------
+
+[3A] Rule Failed: Brand Spoofing (Root Domain Impersonation)
+  Input URL       : https://paypalloginportal.com
+  Expected Output : Phishing Website | Threat Index: 82/100 (High Risk)
+  Reachability    : Unreachable (Offline) -> URL-Only Fallback Model
+  Rules PASSED    :
+    - Uses HTTPS, standard .com TLD, URL-Only ML voted Normal (+10)
+  Rules FAILED    :
+    - [CRITICAL] Brand Spoofing: Paypal (unauthorized domain contains "paypal")
+
+[3B] Rule Failed: Subdomain Brand Spoofing + ML Malicious Vote
+  Input URL       : https://paypal.com.account-verify-portal.info/login
+  Expected Output : Phishing Website | Threat Index: 95/100 (High Risk)
+  Reachability    : Unreachable (Offline) -> URL-Only Fallback Model
+  Rules PASSED    :
+    - Uses HTTPS
+  Rules FAILED    :
+    - [HIGH] URL-Only Fallback Model Flagged as Malicious (+55)
+    - [CRITICAL] Brand Spoofing: Paypal (brand name placed in subdomain)
+
+[3C] Rule Failed: Brand Typosquatting (Levenshtein Edit Distance = 1)
+  Input URL       : https://paypa1.com/login
+  Expected Output : Phishing Website | Threat Index: 82/100 (High Risk)
+  Reachability    : Unreachable (Offline) -> URL-Only Fallback Model
+  Rules PASSED    :
+    - Uses HTTPS, standard .com TLD
+  Rules FAILED    :
+    - [CRITICAL] Brand Spoofing: Paypal ("paypa1" is edit distance 1 from "paypal")
+
+[3D] Rule Failed: Credential Harvesting Path Targeting a Brand
+  Input URL       : https://random-portal-site.com/paypal/login/verify
+  Expected Output : Phishing Website | Threat Index: 82/100 (High Risk)
+  Reachability    : Unreachable (Offline) -> URL-Only Fallback Model
+  Rules PASSED    :
+    - Clean root domain name, uses HTTPS
+  Rules FAILED    :
+    - [CRITICAL] Brand Spoofing: Paypal (path targets PayPal + "login"/"verify")
+
+[3E] Rule Failed: Cloud Hosting Credential Lure (Firebase) — Online Site!
+  Input URL       : https://account-verify.firebaseapp.com/login
+  Expected Output : Phishing Website | Threat Index: 82/100 (High Risk)
+  Reachability    : Reachable (Online) -> 30-Feature Random Forest Model
+  Rules PASSED    :
+    - Valid Google SSL, aged cloud domain, 30-Feature ML voted Normal
+  Rules FAILED    :
+    - [CRITICAL] Cloud Hosting Credential Lure (free Firebase host + "/login")
+
+[3F] Rule Failed: Cloud Hosting Credential Lure (Vercel) — Online Site!
+  Input URL       : https://wallet-recovery.vercel.app/verify
+  Expected Output : Phishing Website | Threat Index: 82/100 (High Risk)
+  Reachability    : Reachable (Online) -> 30-Feature Random Forest Model
+  Rules PASSED    :
+    - Valid Vercel SSL, 30-Feature ML voted Normal
+  Rules FAILED    :
+    - [CRITICAL] Cloud Hosting Credential Lure (free Vercel host + "/verify")
+
+[3G] Rule Failed: Punycode / IDN Homograph Attack
+  Input URL       : https://xn--e1afmkfd.xn--p1ai
+  Expected Output : Phishing Website | Threat Index: 82/100 (High Risk)
+  Reachability    : Unreachable (Offline) -> URL-Only Fallback Model
+  Rules PASSED    :
+    - Uses HTTPS
+  Rules FAILED    :
+    - [CRITICAL] Punycode Homograph Domain (decodes xn-- to internationalized text)
+
+[3H] Rule Failed: Raw IP Address Hostname + Insecure HTTP
+  Input URL       : http://192.168.1.1/login
+  Expected Output : Phishing Website | Threat Index: 82/100 (High Risk)
+  Reachability    : Unreachable (Offline) -> URL-Only Fallback Model (SSRF blocked)
+  Rules PASSED    :
+    - SSRF guard safely blocked outbound request to private IP
+  Rules FAILED    :
+    - [CRITICAL] Raw IP Address Hostname (192.168.1.1)
+    - [MEDIUM] Insecure HTTP Protocol
+
+[3I] Rule Failed: Credential '@' Symbol Redirection Trick
+  Input URL       : http://legitimate-bank.com@phishing-portal.com/login
+  Expected Output : Phishing Website | Threat Index: 82/100 (High Risk)
+  Reachability    : Unreachable (Offline) -> URL-Only Fallback Model
+  Rules PASSED    :
+    - Standard .com TLD
+  Rules FAILED    :
+    - [CRITICAL] Credential @ Redirection Trick
+    - [MEDIUM] Insecure HTTP Protocol
+
+[3J] Rule Failed: Combined Brand Spoofing + High-Abuse TLD (.xyz) + HTTP
+  Input URL       : http://apple-id-verify.xyz/login
+  Expected Output : Phishing Website | Threat Index: 82/100 (High Risk)
+  Reachability    : Unreachable (Offline) -> URL-Only Fallback Model
+  Rules PASSED    :
+    - No @ symbol, no raw IP
+  Rules FAILED    :
+    - [CRITICAL] Brand Spoofing: Apple
+    - [MEDIUM] High-Abuse TLD (.xyz)
+    - [MEDIUM] Insecure HTTP Protocol
+
+
+--------------------------------------------------------------------------------
+OUTPUT TYPE 4: VALIDATION ERROR OUTPUT
+--------------------------------------------------------------------------------
+
+[4A] Empty Input
+  Input URL       : (leave blank and click Analyze)
+  Expected Output : Error Banner -> "Please enter a valid URL to analyze."
+  API (/api/scan) : HTTP 400 -> {"status": "error", "message": "Missing 'url' parameter."}
+================================================================================

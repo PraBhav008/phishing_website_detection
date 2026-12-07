@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhishGuard AI — Advanced Threat & Scam Website Detection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg-primary: #0a0d14;
+    --bg-card: rgba(18, 24, 38, 0.85);
+    --bg-card-hover: rgba(26, 34, 52, 0.95);
+    --border-color: rgba(255, 255, 255, 0.08);
+    --border-focus: #3b82f6;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --safe: #10b981;
+    --safe-bg: rgba(16, 185, 129, 0.12);
+    --safe-border: rgba(16, 185, 129, 0.3);
+    --suspicious: #f59e0b;
+    --suspicious-bg: rgba(245, 158, 11, 0.12);
+    --suspicious-border: rgba(245, 158, 11, 0.3);
+    --phishing: #ef4444;
+    --phishing-bg: rgba(239, 68, 68, 0.12);
+    --phishing-border: rgba(239, 68, 68, 0.3);
+    --accent: #2563eb;
+    --accent-glow: rgba(37, 99, 235, 0.35);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background-color: var(--bg-primary);
+    background-image: 
+        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.10) 0%, transparent 45%),
+        linear-gradient(180deg, rgba(10, 13, 20, 0.7) 0%, var(--bg-primary) 100%);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header & Navigation Bar */
+.navbar {
+    width: 100%;
+    border-bottom: 1px solid var(--border-color);
+    background: rgba(10, 13, 20, 0.8);
+    backdrop-filter: blur(16px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text-primary);
+}
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 20px rgba(37, 99, 235, 0.4);
+}
+
+.brand-icon svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: white;
+    stroke-width: 2.2;
+}
+
+.brand-text {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.brand-text span {
+    color: #60a5fa;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.nav-btn {
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-btn-active {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+}
+
+.nav-btn-highlight {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(124, 58, 237, 0.2));
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    color: #93c5fd;
+}
+
+.nav-btn-highlight:hover {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(124, 58, 237, 0.35));
+    border-color: #60a5fa;
+    color: white;
+    transform: translateY(-1px);
+}
+
+/* Main Content */
+.main-wrapper {
+    flex: 1;
+    max-width: 1040px;
+    width: 100%;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+/* Hero Section */
+.hero-header {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #60a5fa;
+    margin-bottom: 16px;
+}
+
+.badge-pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3b82f6;
+    box-shadow: 0 0 8px #3b82f6;
+}
+
+.hero-title {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 12px;
+}
+
+.hero-title span {
+    background: linear-gradient(135deg, #60a5fa, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+    font-size: 16px;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+/* Scanner Card */
+.scanner-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 28px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+    margin-bottom: 30px;
+}
+
+.scan-form {
+    display: flex;
+    gap: 12px;
+    position: relative;
+}
+
+@media (max-width: 680px) {
+    .scan-form {
+        flex-direction: column;
+    }
+}
+
+.input-container {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 16px;
+    width: 20px;
+    height: 20px;
+    color: var(--text-muted);
+}
+
+.url-input {
+    width: 100%;
+    padding: 16px 18px 16px 48px;
+    background: rgba(10, 13, 20, 0.7);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: white;
+    font-size: 15px;
+    font-family: 'JetBrains Mono', monospace;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.url-input:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+    background: rgba(10, 13, 20, 0.95);
+}
+
+.scan-button {
+    padding: 16px 32px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: white;
+    font-weight: 700;
+    font-size: 15px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
+
+.scan-button:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+}
+
+/* Quick Test Chips */
+.quick-tests {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.quick-tests-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+
+.test-chip {
+    padding: 5px 12px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.test-chip:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Error Banner */
+.error-banner {
+    margin-bottom: 24px;
+    padding: 16px 20px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 12px;
+    color: #fca5a5;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Results Layout */
+.results-container {
+    animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Verdict Hero Card */
+.verdict-hero {
+    border-radius: 16px;
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 24px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 24px;
+    border: 1px solid;
+}
+
+@media (max-width: 768px) {
+    .verdict-hero {
+        grid-template-columns: 1fr;
+    }
+}
+
+.verdict-safe {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 78, 59, 0.3));
+    border-color: var(--safe-border);
+}
+
+.verdict-suspicious {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(120, 53, 15, 0.3));
+    border-color: var(--suspicious-border);
+}
+
+.verdict-phishing {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(127, 29, 29, 0.3));
+    border-color: var(--phishing-border);
+}
+
+.verdict-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.verdict-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.verdict-safe .verdict-tag { color: var(--safe); }
+.verdict-suspicious .verdict-tag { color: var(--suspicious); }
+.verdict-phishing .verdict-tag { color: var(--phishing); }
+
+.verdict-title {
+    font-size: clamp(26px, 3.5vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.verdict-safe .verdict-title { color: #6ee7b7; }
+.verdict-suspicious .verdict-title { color: #fde047; }
+.verdict-phishing .verdict-title { color: #fca5a5; }
+
+.copy-report-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.copy-report-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.verdict-url {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--text-secondary);
+    word-break: break-all;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 8px 12px;
+    border-radius: 8px;
+    display: inline-block;
+    max-width: 100%;
+}
+
+/* Gauge Meter */
+.gauge-card {
+    background: rgba(10, 13, 20, 0.5);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 180px;
+    text-align: center;
+}
+
+.gauge-value {
+    font-size: 44px;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.verdict-safe .gauge-value { color: var(--safe); }
+.verdict-suspicious .gauge-value { color: var(--suspicious); }
+.verdict-phishing .gauge-value { color: var(--phishing); }
+
+.gauge-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+}
+
+.gauge-meter-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.gauge-meter-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.verdict-safe .gauge-meter-fill { background: var(--safe); }
+.verdict-suspicious .gauge-meter-fill { background: var(--suspicious); }
+.verdict-phishing .gauge-meter-fill { background: var(--phishing); }
+
+/* Metadata Grid */
+.meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.meta-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.meta-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.meta-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Indicators List */
+.indicators-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.panel-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.indicator-count {
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary);
+}
+
+.indicator-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    margin-bottom: 10px;
+    transition: background 0.15s ease;
+}
+
+.indicator-item:last-child {
+    margin-bottom: 0;
+}
+
+.indicator-badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+
+.badge-critical {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.badge-high {
+    background: rgba(249, 115, 22, 0.2);
+    color: #fdba74;
+    border: 1px solid rgba(249, 115, 22, 0.4);
+}
+
+.badge-medium {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fde047;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.badge-safe {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.badge-info {
+    background: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.4);
+}
+
+.indicator-content {
+    flex: 1;
+}
+
+.indicator-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.indicator-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+/* Feature Inspector Accordion */
+.accordion-toggle {
+    width: 100%;
+    padding: 16px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s ease;
+}
+
+.accordion-toggle:hover {
+    color: var(--text-primary);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.accordion-content {
+    display: none;
+    margin-top: 12px;
+    padding: 18px;
+    background: rgba(10, 13, 20, 0.7);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+}
+
+.feature-pill {
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+}
+
+.feature-name {
+    color: var(--text-secondary);
+    text-transform: capitalize;
+}
+
+.feature-tag-safe { color: #10b981; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.feature-tag-suspicious { color: #f59e0b; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.feature-tag-phishing { color: #ef4444; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
+/* Call-to-Action to Architecture Page */
+.architecture-cta {
+    margin-top: 40px;
+    padding: 24px;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.1));
+    border: 1px solid rgba(96, 165, 250, 0.3);
+    border-radius: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+@media (max-width: 700px) {
+    .architecture-cta {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+.cta-text h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.cta-text p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.cta-btn {
+    text-decoration: none;
+    padding: 12px 24px;
+    background: #2563eb;
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    border-radius: 10px;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.cta-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+}
+
+/* Footer */
+.footer {
+    border-top: 1px solid var(--border-color);
+    padding: 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 60px;
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<header class="navbar">
+    <div class="nav-container">
+        <a href="/" class="brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="brand-text">PhishGuard <span>AI</span></div>
+        </a>
+        <div class="nav-links">
+            <a href="/" class="nav-btn nav-btn-active">Scanner</a>
+            <a href="/how-it-works" class="nav-btn nav-btn-highlight">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                System Architecture & Operations
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="main-wrapper">
+    <!-- Hero Header -->
+    <section class="hero-header">
+        <div class="badge-pill">
+            <div class="badge-pill-dot"></div>
+            Dual Machine Learning + Modern Threat Intelligence
+        </div>
+        <h1 class="hero-title">Scam & Phishing <span>Website Detection</span></h1>
+        <p class="hero-subtitle">
+            Combines 30-feature Random Forest models with real-time brand spoofing, typosquatting, IDN homograph, and cloud phishing heuristics.
+        </p>
+    </section>
+
+    <!-- Scanner Form Card -->
+    <div class="scanner-card">
+        <form method="POST" action="/" class="scan-form">
+            <div class="input-container">
+                <svg class="input-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input
+                    type="text"
+                    name="url"
+                    id="url-input"
+                    class="url-input"
+                    value="{{ url }}"
+                    placeholder="Enter website URL (e.g. https://example.com/login)..."
+                    autocomplete="off"
+                    required
+                >
+            </div>
+            <button type="submit" class="scan-button">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                Analyze Website
+            </button>
+        </form>
+
+        <!-- Quick Demo Chips -->
+        <div class="quick-tests">
+            <span class="quick-tests-label">Quick Test:</span>
+            <button type="button" class="test-chip" onclick="setTestUrl('https://bbc.co.uk')">bbc.co.uk (Legitimate)</button>
+            <button type="button" class="test-chip" onclick="setTestUrl('https://paypalloginportal.com')">paypalloginportal.com (Spoofing)</button>
+            <button type="button" class="test-chip" onclick="setTestUrl('http://paypal-verification-update.com/login')">paypal-verification-update.com</button>
+            <button type="button" class="test-chip" onclick="setTestUrl('https://apple-id-verify.xyz/login')">apple-id-verify.xyz (High-Risk TLD)</button>
+        </div>
+    </div>
+
+    <!-- Error Banner -->
+    {% if error %}
+    <div class="error-banner">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>{{ error }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Results Section -->
+    {% if assessment %}
+    <div class="results-container">
+        <!-- Verdict Hero -->
+        <div class="verdict-hero {{ 'verdict-safe' if assessment.verdict == 'Legitimate' else ('verdict-suspicious' if assessment.verdict == 'Suspicious' else 'verdict-phishing') }}">
+            <div class="verdict-info">
+                <div class="verdict-tag">
+                    {% if assessment.verdict == 'Legitimate' %}
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                        Security Assessment Passed
+                    {% elif assessment.verdict == 'Suspicious' %}
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                        Caution Advised — Suspicious Signals
+                    {% else %}
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                        Critical Threat Detected — Likely Phishing
+                    {% endif %}
+                </div>
+                <h2 class="verdict-title">
+                    {{ assessment.verdict }} Website
+                </h2>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px;">
+                    <div class="verdict-url">{{ url }}</div>
+                    <button type="button" class="copy-report-btn" onclick="copyForensicReport()" title="Copy Forensic Report">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span id="copy-btn-text">Copy Report</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Risk Gauge -->
+            <div class="gauge-card">
+                <div class="gauge-value">{{ assessment.risk_score }}<span>/100</span></div>
+                <div class="gauge-label">Threat Index: {{ assessment.risk_level }}</div>
+                <div class="gauge-meter-bar">
+                    <div class="gauge-meter-fill" style="width: {{ assessment.risk_score }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metadata Grid -->
+        <div class="meta-grid">
+            <div class="meta-box">
+                <span class="meta-label">Domain</span>
+                <span class="meta-val">{{ assessment.domain }}</span>
+            </div>
+            <div class="meta-box">
+                <span class="meta-label">Reachability</span>
+                <span class="meta-val">{{ 'Reachable (Online)' if site_reachable else 'Unreachable (Offline)' }}</span>
+            </div>
+            <div class="meta-box">
+                <span class="meta-label">Detection Engine</span>
+                <span class="meta-val">{{ model_used }}</span>
+            </div>
+            <div class="meta-box">
+                <span class="meta-label">Scan Latency</span>
+                <span class="meta-val">{{ elapsed_time }}s</span>
+            </div>
+        </div>
+
+        <!-- Threat Indicators Panel -->
+        <div class="indicators-panel">
+            <div class="panel-header">
+                <h3 class="panel-title">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Security Indicators & Evidence
+                </h3>
+                <span class="indicator-count">{{ assessment.indicators|length }} findings</span>
+            </div>
+
+            {% for item in assessment.indicators %}
+            <div class="indicator-item">
+                <span class="indicator-badge badge-{{ item.severity }}">{{ item.severity }}</span>
+                <div class="indicator-content">
+                    <div class="indicator-title">{{ item.title }}</div>
+                    <div class="indicator-desc">{{ item.description }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- 30-Feature Deep Inspector (Optional Accordion) -->
+        {% if assessment.features_list %}
+        <div style="margin-bottom: 24px;">
+            <button type="button" class="accordion-toggle" onclick="toggleAccordion()">
+                <span>Inspect All 30 Machine Learning Features</span>
+                <svg id="accordion-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div id="features-accordion" class="accordion-content">
+                <div class="features-grid">
+                    {% for f in assessment.features_list %}
+                    <div class="feature-pill">
+                        <span class="feature-name">{{ f.name }}</span>
+                        <span class="feature-tag-{{ f.status|lower }}">{{ f.status }} ({{ f.value }})</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Architecture & Backend Operations CTA -->
+    <div class="architecture-cta">
+        <div class="cta-text">
+            <h3>Curious how this system works under the hood?</h3>
+            <p>
+                Explore our full technical guide covering the dual-model pipeline, 30-feature extraction,
+                brand spoofing heuristic engine, SSRF protections, and modern threat intelligence.
+            </p>
+        </div>
+        <a href="/how-it-works" class="cta-btn">Read Architecture Guide →</a>
+    </div>
+</main>
+
+<footer class="footer">
+    <p>PhishGuard AI — Advanced Two-Model Scam & Phishing Detection System &bull; Powered by Flask, Scikit-Learn & Modern Threat Intelligence</p>
+</footer>
+
+<script>
+function setTestUrl(url) {
+    document.getElementById('url-input').value = url;
+}
+
+function toggleAccordion() {
+    const content = document.getElementById('features-accordion');
+    const icon = document.getElementById('accordion-icon');
+    if (content.style.display === 'block') {
+        content.style.display = 'none';
+        icon.style.transform = 'rotate(0deg)';
+    } else {
+        content.style.display = 'block';
+        icon.style.transform = 'rotate(180deg)';
+    }
+}
+
+function copyForensicReport() {
+    {% if assessment %}
+    const reportText = [
+        "===============================================",
+        "        PHISHGUARD AI - FORENSIC REPORT        ",
+        "===============================================",
+        "Target URL  : {{ url }}",
+        "Domain      : {{ assessment.domain }}",
+        "Verdict     : {{ assessment.verdict|upper }}",
+        "Threat Index: {{ assessment.risk_score }}/100 ({{ assessment.risk_level }})",
+        "Engine Used : {{ model_used }}",
+        "Reachability: {{ 'Online (Reachable)' if site_reachable else 'Offline (Unreachable)' }}",
+        "Scan Time   : {{ elapsed_time }}s",
+        "-----------------------------------------------",
+        "KEY SECURITY EVIDENCE & INDICATORS:",
+        {% for item in assessment.indicators %}
+        "- [{{ item.severity|upper }}] {{ item.title }}: {{ item.description }}",
+        {% endfor %}
+        "==============================================="
+    ].join("\\n");
+
+    navigator.clipboard.writeText(reportText).then(() => {
+        const btn = document.getElementById('copy-btn-text');
+        btn.innerText = 'Copied!';
+        setTimeout(() => { btn.innerText = 'Copy Report'; }, 2000);
+    }).catch(err => {
+        alert('Could not copy report to clipboard: ' + err);
+    });
+    {% endif %}
+}
+</script>
+</body>
+</html>
