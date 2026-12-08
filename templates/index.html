@@ -3,31 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PhishGuard AI — Advanced Threat & Scam Website Detection</title>
+<title>PhishGuard AI — Real-Time Scam & Phishing Detection</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-    --bg-primary: #0a0d14;
-    --bg-card: rgba(18, 24, 38, 0.85);
-    --bg-card-hover: rgba(26, 34, 52, 0.95);
-    --border-color: rgba(255, 255, 255, 0.08);
-    --border-focus: #3b82f6;
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
-    --safe: #10b981;
-    --safe-bg: rgba(16, 185, 129, 0.12);
-    --safe-border: rgba(16, 185, 129, 0.3);
+    --bg-obsidian: #070a08;
+    --bg-surface: rgba(16, 22, 18, 0.78);
+    --bg-surface-strong: rgba(20, 28, 22, 0.92);
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --border-lime: rgba(163, 255, 18, 0.35);
+    --lime: #a3ff12;
+    --lime-soft: #8ce600;
+    --lime-glow: rgba(163, 255, 18, 0.22);
+    --text-primary: #ffffff;
+    --text-secondary: #a1aba4;
+    --text-muted: #6b766e;
+    --safe: #22c55e;
+    --safe-bg: rgba(34, 197, 94, 0.10);
+    --safe-border: rgba(34, 197, 94, 0.35);
     --suspicious: #f59e0b;
     --suspicious-bg: rgba(245, 158, 11, 0.12);
-    --suspicious-border: rgba(245, 158, 11, 0.3);
+    --suspicious-border: rgba(245, 158, 11, 0.35);
     --phishing: #ef4444;
     --phishing-bg: rgba(239, 68, 68, 0.12);
-    --phishing-border: rgba(239, 68, 68, 0.3);
-    --accent: #2563eb;
-    --accent-glow: rgba(37, 99, 235, 0.35);
+    --phishing-border: rgba(239, 68, 68, 0.35);
 }
 
 * {
@@ -38,189 +39,337 @@
 
 body {
     min-height: 100vh;
-    background-color: var(--bg-primary);
-    background-image: 
-        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.12) 0%, transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.10) 0%, transparent 45%),
-        linear-gradient(180deg, rgba(10, 13, 20, 0.7) 0%, var(--bg-primary) 100%);
+    background-color: var(--bg-obsidian);
     font-family: 'Plus Jakarta Sans', sans-serif;
     color: var(--text-primary);
     display: flex;
     flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
 }
 
-/* Header & Navigation Bar */
+/* Subtle cyber grid + diagonal volumetric lime light beams */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 56px 56px;
+    pointer-events: none;
+    z-index: -2;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    background:
+        radial-gradient(ellipse 42% 55% at 88% 18%, rgba(163, 255, 18, 0.22), transparent 65%),
+        radial-gradient(ellipse 35% 45% at 10% 85%, rgba(132, 204, 22, 0.16), transparent 65%),
+        linear-gradient(125deg, transparent 35%, rgba(163, 255, 18, 0.06) 50%, transparent 65%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Floating Pill Navigation */
 .navbar {
     width: 100%;
-    border-bottom: 1px solid var(--border-color);
-    background: rgba(10, 13, 20, 0.8);
-    backdrop-filter: blur(16px);
+    padding: 20px 24px 8px;
     position: sticky;
     top: 0;
     z-index: 100;
+    backdrop-filter: blur(12px);
+    background: linear-gradient(180deg, rgba(7, 10, 8, 0.92) 0%, rgba(7, 10, 8, 0.55) 100%);
 }
 
 .nav-container {
     max-width: 1180px;
     margin: 0 auto;
-    padding: 16px 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 16px;
 }
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
     text-decoration: none;
     color: var(--text-primary);
 }
 
 .brand-icon {
-    width: 38px;
-    height: 38px;
-    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    width: 36px;
+    height: 36px;
+    background: var(--lime);
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 20px rgba(37, 99, 235, 0.4);
+    box-shadow: 0 0 20px rgba(163, 255, 18, 0.35);
 }
 
 .brand-icon svg {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     fill: none;
-    stroke: white;
-    stroke-width: 2.2;
+    stroke: #070a08;
+    stroke-width: 2.5;
 }
 
 .brand-text {
     font-size: 18px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: -0.02em;
 }
 
 .brand-text span {
-    color: #60a5fa;
+    color: var(--lime);
 }
 
-.nav-links {
+.nav-pill-group {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 4px;
+    padding: 5px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9999px;
+    backdrop-filter: blur(14px);
 }
 
-.nav-btn {
+.nav-link {
     text-decoration: none;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
-    padding: 8px 16px;
-    border-radius: 8px;
+    color: var(--text-secondary);
+    padding: 8px 18px;
+    border-radius: 9999px;
     transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    gap: 8px;
 }
 
-.nav-btn-active {
-    background: rgba(255, 255, 255, 0.08);
+.nav-link:hover {
     color: var(--text-primary);
 }
 
-.nav-btn-highlight {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(124, 58, 237, 0.2));
-    border: 1px solid rgba(96, 165, 250, 0.4);
-    color: #93c5fd;
+.nav-link.active {
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--text-primary);
 }
 
-.nav-btn-highlight:hover {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(124, 58, 237, 0.35));
-    border-color: #60a5fa;
-    color: white;
-    transform: translateY(-1px);
-}
-
-/* Main Content */
-.main-wrapper {
-    flex: 1;
-    max-width: 1040px;
-    width: 100%;
-    margin: 40px auto;
-    padding: 0 20px;
-}
-
-/* Hero Section */
-.hero-header {
-    text-align: center;
-    margin-bottom: 36px;
-}
-
-.badge-pill {
+.nav-cta {
+    text-decoration: none;
+    background: var(--lime);
+    color: #070a08;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 7px 8px 7px 18px;
+    border-radius: 9999px;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
-    background: rgba(59, 130, 246, 0.1);
-    border: 1px solid rgba(59, 130, 246, 0.25);
+    gap: 10px;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 24px rgba(163, 255, 18, 0.25);
+}
+
+.nav-cta:hover {
+    background: #b5ff3b;
+    transform: translateY(-1px);
+    box-shadow: 0 0 30px rgba(163, 255, 18, 0.45);
+}
+
+.cta-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #070a08;
+    color: var(--lime);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 780px) {
+    .nav-pill-group { display: none; }
+}
+
+/* Main Wrapper */
+.main-wrapper {
+    flex: 1;
+    max-width: 1180px;
+    width: 100%;
+    margin: 34px auto 40px;
+    padding: 0 24px;
+}
+
+/* Asymmetric Hero + Capabilities Layout */
+.hero-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 28px;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+@media (max-width: 920px) {
+    .hero-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 16px 6px 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
     border-radius: 9999px;
     font-size: 13px;
     font-weight: 600;
-    color: #60a5fa;
-    margin-bottom: 16px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
 }
 
-.badge-pill-dot {
-    width: 8px;
-    height: 8px;
+.hero-badge-dot {
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
-    background: #3b82f6;
-    box-shadow: 0 0 8px #3b82f6;
+    background: var(--lime);
+    color: #070a08;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .hero-title {
-    font-size: clamp(28px, 4vw, 42px);
+    font-size: clamp(34px, 5vw, 56px);
     font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-    margin-bottom: 12px;
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+    margin-bottom: 16px;
 }
 
 .hero-title span {
-    background: linear-gradient(135deg, #60a5fa, #c084fc);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--lime);
 }
 
 .hero-subtitle {
-    font-size: 16px;
+    font-size: 15.5px;
     color: var(--text-secondary);
-    max-width: 600px;
-    margin: 0 auto;
-    line-height: 1.6;
+    max-width: 560px;
+    line-height: 1.65;
+    margin-bottom: 26px;
+}
+
+/* Right Frosted Capabilities Card (inspired by reference card) */
+.layers-card {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(16, 22, 18, 0.72));
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    padding: 26px;
+    backdrop-filter: blur(22px);
+    box-shadow: 0 25px 50px -15px rgba(0, 0, 0, 0.65);
+}
+
+.layers-stat {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.layers-stat span {
+    color: var(--lime);
+}
+
+.layers-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+}
+
+.layer-pills {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.layer-pill {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 10px 9px 18px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.layer-pill:hover {
+    background: var(--lime);
+    color: #070a08;
+    border-color: var(--lime);
+    transform: translateX(2px);
+}
+
+.layer-pill .pill-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--lime);
+    color: #070a08;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.layer-pill:hover .pill-arrow {
+    background: #070a08;
+    color: var(--lime);
+}
+
+.layer-pill.featured {
+    background: var(--lime);
+    color: #070a08;
+    border-color: var(--lime);
+}
+
+.layer-pill.featured .pill-arrow {
+    background: #070a08;
+    color: var(--lime);
 }
 
 /* Scanner Card */
 .scanner-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    padding: 28px;
-    backdrop-filter: blur(20px);
-    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
-    margin-bottom: 30px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 24px;
+    backdrop-filter: blur(22px);
+    box-shadow: 0 24px 48px -15px rgba(0, 0, 0, 0.6);
+    margin-bottom: 28px;
 }
 
 .scan-form {
     display: flex;
     gap: 12px;
-    position: relative;
+    align-items: center;
 }
 
 @media (max-width: 680px) {
     .scan-form {
         flex-direction: column;
+        align-items: stretch;
     }
 }
 
@@ -233,77 +382,88 @@ body {
 
 .input-icon {
     position: absolute;
-    left: 16px;
-    width: 20px;
-    height: 20px;
-    color: var(--text-muted);
+    left: 18px;
+    width: 19px;
+    height: 19px;
+    color: var(--lime);
 }
 
 .url-input {
     width: 100%;
-    padding: 16px 18px 16px 48px;
-    background: rgba(10, 13, 20, 0.7);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
+    padding: 16px 20px 16px 48px;
+    background: rgba(7, 10, 8, 0.8);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9999px;
     color: white;
-    font-size: 15px;
+    font-size: 14.5px;
     font-family: 'JetBrains Mono', monospace;
     outline: none;
     transition: all 0.2s ease;
 }
 
 .url-input:focus {
-    border-color: var(--border-focus);
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
-    background: rgba(10, 13, 20, 0.95);
+    border-color: var(--lime);
+    box-shadow: 0 0 0 4px rgba(163, 255, 18, 0.14);
 }
 
 .scan-button {
-    padding: 16px 32px;
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    color: white;
-    font-weight: 700;
-    font-size: 15px;
+    padding: 10px 10px 10px 24px;
+    background: var(--lime);
+    color: #070a08;
+    font-weight: 800;
+    font-size: 14.5px;
     border: none;
-    border-radius: 12px;
+    border-radius: 9999px;
     cursor: pointer;
     transition: all 0.2s ease;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
     white-space: nowrap;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 6px 24px rgba(163, 255, 18, 0.3);
 }
 
 .scan-button:hover {
-    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    background: #b5ff3b;
     transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+    box-shadow: 0 10px 28px rgba(163, 255, 18, 0.45);
+}
+
+.scan-btn-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #070a08;
+    color: var(--lime);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* Quick Test Chips */
 .quick-tests {
-    margin-top: 18px;
+    margin-top: 16px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
 .quick-tests-label {
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 11.5px;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--text-muted);
+    margin-right: 4px;
 }
 
 .test-chip {
-    padding: 5px 12px;
-    border-radius: 6px;
+    padding: 6px 13px;
+    border-radius: 9999px;
     background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
     font-size: 12px;
     font-family: 'JetBrains Mono', monospace;
@@ -312,9 +472,9 @@ body {
 }
 
 .test-chip:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--text-primary);
-    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(163, 255, 18, 0.12);
+    color: var(--lime);
+    border-color: var(--border-lime);
 }
 
 /* Error Banner */
@@ -322,8 +482,8 @@ body {
     margin-bottom: 24px;
     padding: 16px 20px;
     background: rgba(239, 68, 68, 0.1);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-    border-radius: 12px;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 14px;
     color: #fca5a5;
     font-size: 14px;
     display: flex;
@@ -331,9 +491,9 @@ body {
     gap: 12px;
 }
 
-/* Results Layout */
+/* Results Container */
 .results-container {
-    animation: fadeIn 0.4s ease-out;
+    animation: fadeIn 0.35s ease-out;
 }
 
 @keyframes fadeIn {
@@ -341,18 +501,16 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* Verdict Hero Card */
 .verdict-hero {
-    border-radius: 16px;
-    padding: 30px;
-    position: relative;
-    overflow: hidden;
-    margin-bottom: 24px;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 20px;
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
     gap: 24px;
     border: 1px solid;
+    backdrop-filter: blur(20px);
 }
 
 @media (max-width: 768px) {
@@ -362,17 +520,17 @@ body {
 }
 
 .verdict-safe {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 78, 59, 0.3));
-    border-color: var(--safe-border);
+    background: linear-gradient(135deg, rgba(163, 255, 18, 0.10), rgba(16, 28, 18, 0.85));
+    border-color: var(--border-lime);
 }
 
 .verdict-suspicious {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(120, 53, 15, 0.3));
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(30, 22, 12, 0.85));
     border-color: var(--suspicious-border);
 }
 
 .verdict-phishing {
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(127, 29, 29, 0.3));
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.14), rgba(32, 14, 14, 0.88));
     border-color: var(--phishing-border);
 }
 
@@ -385,73 +543,69 @@ body {
 .verdict-tag {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 13px;
+    gap: 7px;
+    font-size: 12.5px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
 }
 
-.verdict-safe .verdict-tag { color: var(--safe); }
+.verdict-safe .verdict-tag { color: var(--lime); }
 .verdict-suspicious .verdict-tag { color: var(--suspicious); }
-.verdict-phishing .verdict-tag { color: var(--phishing); }
+.verdict-phishing .verdict-tag { color: #f87171; }
 
 .verdict-title {
     font-size: clamp(26px, 3.5vw, 36px);
     font-weight: 800;
     letter-spacing: -0.02em;
-    display: flex;
-    align-items: center;
-    gap: 12px;
 }
 
-.verdict-safe .verdict-title { color: #6ee7b7; }
+.verdict-safe .verdict-title { color: #d9f99d; }
 .verdict-suspicious .verdict-title { color: #fde047; }
 .verdict-phishing .verdict-title { color: #fca5a5; }
+
+.verdict-url {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    word-break: break-all;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--border-subtle);
+    padding: 8px 14px;
+    border-radius: 10px;
+}
 
 .copy-report-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 12px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9999px;
     color: var(--text-primary);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .copy-report-btn:hover {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: rgba(255, 255, 255, 0.3);
+    background: var(--lime);
+    color: #070a08;
+    border-color: var(--lime);
 }
 
-.verdict-url {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 14px;
-    color: var(--text-secondary);
-    word-break: break-all;
-    background: rgba(0, 0, 0, 0.3);
-    padding: 8px 12px;
-    border-radius: 8px;
-    display: inline-block;
-    max-width: 100%;
-}
-
-/* Gauge Meter */
+/* Gauge Card */
 .gauge-card {
-    background: rgba(10, 13, 20, 0.5);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 20px 24px;
+    background: rgba(7, 10, 8, 0.72);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 20px 26px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    min-width: 180px;
+    min-width: 190px;
     text-align: center;
 }
 
@@ -460,68 +614,73 @@ body {
     font-weight: 800;
     font-family: 'JetBrains Mono', monospace;
     line-height: 1;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
 }
 
-.verdict-safe .gauge-value { color: var(--safe); }
+.gauge-value span {
+    font-size: 18px;
+    color: var(--text-muted);
+}
+
+.verdict-safe .gauge-value { color: var(--lime); }
 .verdict-suspicious .gauge-value { color: var(--suspicious); }
 .verdict-phishing .gauge-value { color: var(--phishing); }
 
 .gauge-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 10px;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
 }
 
 .gauge-meter-bar {
     width: 100%;
     height: 8px;
     background: rgba(255, 255, 255, 0.08);
-    border-radius: 4px;
+    border-radius: 9999px;
     overflow: hidden;
 }
 
 .gauge-meter-fill {
     height: 100%;
-    border-radius: 4px;
-    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 9999px;
 }
 
-.verdict-safe .gauge-meter-fill { background: var(--safe); }
+.verdict-safe .gauge-meter-fill { background: var(--lime); }
 .verdict-suspicious .gauge-meter-fill { background: var(--suspicious); }
 .verdict-phishing .gauge-meter-fill { background: var(--phishing); }
 
 /* Metadata Grid */
 .meta-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
 }
 
 .meta-box {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 16px 18px;
+    backdrop-filter: blur(16px);
 }
 
 .meta-label {
-    font-size: 12px;
-    font-weight: 600;
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
     color: var(--text-muted);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
 }
 
 .meta-val {
-    font-size: 15px;
+    display: block;
+    font-size: 14.5px;
     font-weight: 700;
     color: var(--text-primary);
     font-family: 'JetBrains Mono', monospace;
@@ -530,13 +689,14 @@ body {
     white-space: nowrap;
 }
 
-/* Indicators List */
+/* Indicators Panel */
 .indicators-panel {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
     padding: 24px;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(18px);
 }
 
 .panel-header {
@@ -549,17 +709,21 @@ body {
 .panel-title {
     font-size: 18px;
     font-weight: 700;
-    letter-spacing: -0.01em;
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
+.panel-title svg {
+    color: var(--lime);
+}
+
 .indicator-count {
     font-size: 12px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.08);
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.06);
     color: var(--text-secondary);
 }
 
@@ -568,20 +732,17 @@ body {
     align-items: flex-start;
     gap: 14px;
     padding: 14px 16px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border-subtle);
     margin-bottom: 10px;
-    transition: background 0.15s ease;
 }
 
-.indicator-item:last-child {
-    margin-bottom: 0;
-}
+.indicator-item:last-child { margin-bottom: 0; }
 
 .indicator-badge {
     padding: 4px 10px;
-    border-radius: 6px;
+    border-radius: 9999px;
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
@@ -589,60 +750,31 @@ body {
     white-space: nowrap;
 }
 
-.badge-critical {
-    background: rgba(239, 68, 68, 0.2);
-    color: #fca5a5;
-    border: 1px solid rgba(239, 68, 68, 0.4);
-}
-
-.badge-high {
-    background: rgba(249, 115, 22, 0.2);
-    color: #fdba74;
-    border: 1px solid rgba(249, 115, 22, 0.4);
-}
-
-.badge-medium {
-    background: rgba(245, 158, 11, 0.2);
-    color: #fde047;
-    border: 1px solid rgba(245, 158, 11, 0.4);
-}
-
-.badge-safe {
-    background: rgba(16, 185, 129, 0.2);
-    color: #6ee7b7;
-    border: 1px solid rgba(16, 185, 129, 0.4);
-}
-
-.badge-info {
-    background: rgba(59, 130, 246, 0.2);
-    color: #93c5fd;
-    border: 1px solid rgba(59, 130, 246, 0.4);
-}
-
-.indicator-content {
-    flex: 1;
-}
+.badge-critical { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+.badge-high { background: rgba(249, 115, 22, 0.18); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.4); }
+.badge-medium { background: rgba(245, 158, 11, 0.18); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.4); }
+.badge-safe { background: rgba(163, 255, 18, 0.14); color: var(--lime); border: 1px solid var(--border-lime); }
+.badge-info { background: rgba(255, 255, 255, 0.08); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
 
 .indicator-title {
     font-size: 15px;
     font-weight: 700;
-    color: var(--text-primary);
     margin-bottom: 4px;
 }
 
 .indicator-desc {
-    font-size: 13px;
+    font-size: 13.5px;
     color: var(--text-secondary);
     line-height: 1.5;
 }
 
-/* Feature Inspector Accordion */
+/* Accordion */
 .accordion-toggle {
     width: 100%;
     padding: 16px 20px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
     color: var(--text-secondary);
     font-size: 14px;
     font-weight: 600;
@@ -654,67 +786,61 @@ body {
 }
 
 .accordion-toggle:hover {
-    color: var(--text-primary);
-    border-color: rgba(255, 255, 255, 0.2);
+    color: var(--lime);
+    border-color: var(--border-lime);
 }
 
 .accordion-content {
     display: none;
     margin-top: 12px;
     padding: 18px;
-    background: rgba(10, 13, 20, 0.7);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
+    background: rgba(7, 10, 8, 0.8);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
 }
 
 .features-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
     gap: 10px;
 }
 
 .feature-pill {
     padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-size: 13px;
 }
 
-.feature-name {
-    color: var(--text-secondary);
-    text-transform: capitalize;
-}
+.feature-name { color: var(--text-secondary); text-transform: capitalize; }
+.feature-tag-safe { color: var(--lime); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.feature-tag-suspicious { color: var(--suspicious); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.feature-tag-phishing { color: var(--phishing); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
 
-.feature-tag-safe { color: #10b981; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
-.feature-tag-suspicious { color: #f59e0b; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
-.feature-tag-phishing { color: #ef4444; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
-
-/* Call-to-Action to Architecture Page */
+/* Architecture CTA Banner */
 .architecture-cta {
-    margin-top: 40px;
-    padding: 24px;
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.1));
-    border: 1px solid rgba(96, 165, 250, 0.3);
-    border-radius: 16px;
+    margin-top: 34px;
+    padding: 26px 28px;
+    background: linear-gradient(135deg, rgba(163, 255, 18, 0.09), rgba(16, 22, 18, 0.85));
+    border: 1px solid var(--border-lime);
+    border-radius: 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 20px;
+    backdrop-filter: blur(18px);
 }
 
-@media (max-width: 700px) {
-    .architecture-cta {
-        flex-direction: column;
-        text-align: center;
-    }
+@media (max-width: 720px) {
+    .architecture-cta { flex-direction: column; text-align: center; }
 }
 
 .cta-text h3 {
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 700;
     margin-bottom: 6px;
 }
@@ -722,41 +848,43 @@ body {
 .cta-text p {
     font-size: 14px;
     color: var(--text-secondary);
-    line-height: 1.5;
+    line-height: 1.55;
+    max-width: 650px;
 }
 
 .cta-btn {
     text-decoration: none;
-    padding: 12px 24px;
-    background: #2563eb;
-    color: white;
-    font-weight: 700;
+    padding: 9px 10px 9px 22px;
+    background: var(--lime);
+    color: #070a08;
+    font-weight: 800;
     font-size: 14px;
-    border-radius: 10px;
+    border-radius: 9999px;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     transition: all 0.2s ease;
 }
 
 .cta-btn:hover {
-    background: #1d4ed8;
+    background: #b5ff3b;
     transform: translateY(-1px);
-    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+    box-shadow: 0 8px 24px rgba(163, 255, 18, 0.35);
 }
 
-/* Footer */
 .footer {
-    border-top: 1px solid var(--border-color);
+    border-top: 1px solid var(--border-subtle);
     padding: 24px;
     text-align: center;
     font-size: 13px;
     color: var(--text-muted);
-    margin-top: 60px;
+    margin-top: 40px;
 }
 </style>
 </head>
 <body>
 
-<!-- Navigation Bar -->
 <header class="navbar">
     <div class="nav-container">
         <a href="/" class="brand">
@@ -765,30 +893,59 @@ body {
             </div>
             <div class="brand-text">PhishGuard <span>AI</span></div>
         </a>
-        <div class="nav-links">
-            <a href="/" class="nav-btn nav-btn-active">Scanner</a>
-            <a href="/how-it-works" class="nav-btn nav-btn-highlight">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                System Architecture & Operations
-            </a>
-        </div>
+
+        <nav class="nav-pill-group">
+            <a href="/" class="nav-link active">URL Scanner</a>
+            <a href="/how-it-works" class="nav-link">Backend Logic</a>
+            <a href="/how-it-works#layers" class="nav-link">Threat Layers</a>
+        </nav>
+
+        <a href="/how-it-works" class="nav-cta">
+            How It Works
+            <span class="cta-circle">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+        </a>
     </div>
 </header>
 
 <main class="main-wrapper">
-    <!-- Hero Header -->
-    <section class="hero-header">
-        <div class="badge-pill">
-            <div class="badge-pill-dot"></div>
-            Dual Machine Learning + Modern Threat Intelligence
+    <!-- Asymmetric Cyber Hero + Detection Layers Card -->
+    <section class="hero-grid">
+        <div>
+            <div class="hero-badge">
+                <span class="hero-badge-dot">
+                    <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+                24/7 Real-Time Phishing & Scam Intelligence
+            </div>
+            <h1 class="hero-title">Detect <span>Phishing</span><br>Before You Click</h1>
+            <p class="hero-subtitle">
+                Dual Random Forest machine learning combined with live brand spoofing, typosquatting, Punycode homograph, and cloud-hosting credential lure detection.
+            </p>
         </div>
-        <h1 class="hero-title">Scam & Phishing <span>Website Detection</span></h1>
-        <p class="hero-subtitle">
-            Combines 30-feature Random Forest models with real-time brand spoofing, typosquatting, IDN homograph, and cloud phishing heuristics.
-        </p>
+
+        <div class="layers-card">
+            <div class="layers-stat">30<span>+</span></div>
+            <div class="layers-sub">Active ML & Threat Signals</div>
+            <div class="layer-pills">
+                <a href="/how-it-works" class="layer-pill">
+                    <span>Dual-Model ML Pipeline</span>
+                    <span class="pill-arrow">↗</span>
+                </a>
+                <a href="/how-it-works#layers" class="layer-pill featured">
+                    <span>Brand & Typosquatting Guard</span>
+                    <span class="pill-arrow">↗</span>
+                </a>
+                <a href="/how-it-works#layers" class="layer-pill">
+                    <span>Cloud & Homograph Defense</span>
+                    <span class="pill-arrow">↗</span>
+                </a>
+            </div>
+        </div>
     </section>
 
-    <!-- Scanner Form Card -->
+    <!-- Scanner Card -->
     <div class="scanner-card">
         <form method="POST" action="/" class="scan-form">
             <div class="input-container">
@@ -799,28 +956,28 @@ body {
                     id="url-input"
                     class="url-input"
                     value="{{ url }}"
-                    placeholder="Enter website URL (e.g. https://example.com/login)..."
+                    placeholder="Paste website URL to inspect (e.g. https://example.com/login)..."
                     autocomplete="off"
                     required
                 >
             </div>
             <button type="submit" class="scan-button">
-                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
                 Analyze Website
+                <span class="scan-btn-circle">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
             </button>
         </form>
 
-        <!-- Quick Demo Chips -->
         <div class="quick-tests">
-            <span class="quick-tests-label">Quick Test:</span>
-            <button type="button" class="test-chip" onclick="setTestUrl('https://bbc.co.uk')">bbc.co.uk (Legitimate)</button>
-            <button type="button" class="test-chip" onclick="setTestUrl('https://paypalloginportal.com')">paypalloginportal.com (Spoofing)</button>
-            <button type="button" class="test-chip" onclick="setTestUrl('http://paypal-verification-update.com/login')">paypal-verification-update.com</button>
-            <button type="button" class="test-chip" onclick="setTestUrl('https://apple-id-verify.xyz/login')">apple-id-verify.xyz (High-Risk TLD)</button>
+            <span class="quick-tests-label">Quick Samples:</span>
+            <button type="button" class="test-chip" onclick="setTestUrl('https://bbc.co.uk')">bbc.co.uk (Safe)</button>
+            <button type="button" class="test-chip" onclick="setTestUrl('https://paypalloginportal.com')">paypalloginportal.com (Spoof)</button>
+            <button type="button" class="test-chip" onclick="setTestUrl('https://account-verify.firebaseapp.com/login')">firebaseapp.com/login (Cloud Lure)</button>
+            <button type="button" class="test-chip" onclick="setTestUrl('http://banking-update.top/confirm')">banking-update.top (Suspicious)</button>
         </div>
     </div>
 
-    <!-- Error Banner -->
     {% if error %}
     <div class="error-banner">
         <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -828,10 +985,8 @@ body {
     </div>
     {% endif %}
 
-    <!-- Results Section -->
     {% if assessment %}
     <div class="results-container">
-        <!-- Verdict Hero -->
         <div class="verdict-hero {{ 'verdict-safe' if assessment.verdict == 'Legitimate' else ('verdict-suspicious' if assessment.verdict == 'Suspicious' else 'verdict-phishing') }}">
             <div class="verdict-info">
                 <div class="verdict-tag">
@@ -846,9 +1001,7 @@ body {
                         Critical Threat Detected — Likely Phishing
                     {% endif %}
                 </div>
-                <h2 class="verdict-title">
-                    {{ assessment.verdict }} Website
-                </h2>
+                <h2 class="verdict-title">{{ assessment.verdict }} Website</h2>
                 <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px;">
                     <div class="verdict-url">{{ url }}</div>
                     <button type="button" class="copy-report-btn" onclick="copyForensicReport()" title="Copy Forensic Report">
@@ -858,7 +1011,6 @@ body {
                 </div>
             </div>
 
-            <!-- Risk Gauge -->
             <div class="gauge-card">
                 <div class="gauge-value">{{ assessment.risk_score }}<span>/100</span></div>
                 <div class="gauge-label">Threat Index: {{ assessment.risk_level }}</div>
@@ -868,7 +1020,6 @@ body {
             </div>
         </div>
 
-        <!-- Metadata Grid -->
         <div class="meta-grid">
             <div class="meta-box">
                 <span class="meta-label">Domain</span>
@@ -888,7 +1039,6 @@ body {
             </div>
         </div>
 
-        <!-- Threat Indicators Panel -->
         <div class="indicators-panel">
             <div class="panel-header">
                 <h3 class="panel-title">
@@ -901,7 +1051,7 @@ body {
             {% for item in assessment.indicators %}
             <div class="indicator-item">
                 <span class="indicator-badge badge-{{ item.severity }}">{{ item.severity }}</span>
-                <div class="indicator-content">
+                <div>
                     <div class="indicator-title">{{ item.title }}</div>
                     <div class="indicator-desc">{{ item.description }}</div>
                 </div>
@@ -909,7 +1059,6 @@ body {
             {% endfor %}
         </div>
 
-        <!-- 30-Feature Deep Inspector (Optional Accordion) -->
         {% if assessment.features_list %}
         <div style="margin-bottom: 24px;">
             <button type="button" class="accordion-toggle" onclick="toggleAccordion()">
@@ -931,21 +1080,26 @@ body {
     </div>
     {% endif %}
 
-    <!-- Architecture & Backend Operations CTA -->
+    <!-- Architecture CTA -->
     <div class="architecture-cta">
         <div class="cta-text">
-            <h3>Curious how this system works under the hood?</h3>
+            <h3>Explore the Detection Logic & Backend Operations</h3>
             <p>
-                Explore our full technical guide covering the dual-model pipeline, 30-feature extraction,
-                brand spoofing heuristic engine, SSRF protections, and modern threat intelligence.
+                See how PhishGuard AI combines SSRF-safe HTTP probes, dual Random Forest models,
+                Levenshtein brand protection, and cloud-lure heuristics under the hood.
             </p>
         </div>
-        <a href="/how-it-works" class="cta-btn">Read Architecture Guide →</a>
+        <a href="/how-it-works" class="cta-btn">
+            Architecture Guide
+            <span class="cta-circle">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+        </a>
     </div>
 </main>
 
 <footer class="footer">
-    <p>PhishGuard AI — Advanced Two-Model Scam & Phishing Detection System &bull; Powered by Flask, Scikit-Learn & Modern Threat Intelligence</p>
+    <p>PhishGuard AI — Two-Model Scam & Phishing Detection System &bull; Flask, Scikit-Learn & Real-Time Threat Intelligence</p>
 </footer>
 
 <script>
@@ -984,7 +1138,7 @@ function copyForensicReport() {
         "- [{{ item.severity|upper }}] {{ item.title }}: {{ item.description }}",
         {% endfor %}
         "==============================================="
-    ].join("\\n");
+    ].join("\n");
 
     navigator.clipboard.writeText(reportText).then(() => {
         const btn = document.getElementById('copy-btn-text');
